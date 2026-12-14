@@ -1,0 +1,6 @@
+{
+  "name": "LIGHTBOX — Image Prompt Studio",
+  "description": "Offline-first photography studio control panel and structured image-generation prompt builder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
