@@ -95,7 +95,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   complexityMode: 'beginner',
   defaultDetailLevel: 'standard',
   defaultProfile: 'neutral',
-  theme: 'dark',
+  theme: 'amoled',
+  accent: 'old-gold',
   previewPanelOpen: true,
 };
 
