@@ -16,7 +16,8 @@ export type NavSectionId =
 export type ComplexityMode = 'beginner' | 'advanced' | 'expert';
 export type PromptDetailLevel = 'concise' | 'standard' | 'detailed' | 'technical';
 export type PromptProfileId = 'neutral' | 'openai' | 'nano-banana' | 'custom';
-export type StudioTheme = 'dark' | 'light';
+export type StudioTheme = 'dark' | 'amoled' | 'light';
+export type StudioAccent = 'green' | 'blue' | 'red' | 'purple' | 'orange' | 'gold' | 'old-gold';
 
 export type ReferencePurpose =
   | 'identity'
@@ -479,6 +480,7 @@ export interface UserPreferences {
   defaultDetailLevel: PromptDetailLevel;
   defaultProfile: PromptProfileId;
   theme: StudioTheme;
+  accent: StudioAccent;
   previewPanelOpen: boolean;
 }
 
