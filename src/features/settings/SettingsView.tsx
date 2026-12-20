@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Download, Moon, Sun, Trash2, Upload } from 'lucide-react';
+import { Check, Contrast, Download, Palette, Sun, Trash2, Upload } from 'lucide-react';
 import { PWAInstallButton } from '../../components/PWAInstallButton';
 import { SectionHeader } from '../../components/forms/StudioControls';
 import { useOnlineStatus } from '../../hooks/usePWAInstall';
@@ -7,6 +7,7 @@ import type {
   ComplexityMode,
   PromptDetailLevel,
   PromptProfileId,
+  StudioAccent,
   StudioTheme,
   UserPreferences,
 } from '../../types/lightbox';
@@ -62,6 +63,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const isOnline = useOnlineStatus();
   const [confirmReset, setConfirmReset] = useState(false);
   const backupInputRef = useRef<HTMLInputElement>(null);
+  const accents: { id: StudioAccent; color: string; label: string }[] = [
+    { id: 'green', color: '#22C55E', label: 'Green' },
+    { id: 'blue', color: '#3B82F6', label: 'Blue' },
+    { id: 'red', color: '#EF4444', label: 'Red' },
+    { id: 'purple', color: '#A855F7', label: 'Purple' },
+    { id: 'orange', color: '#F97316', label: 'Orange' },
+    { id: 'gold', color: '#FDD023', label: 'Gold' },
+    { id: 'old-gold', color: '#D3BC8D', label: 'Old Gold' },
+  ];
 
   return (
     <div className="space-y-6">
@@ -108,33 +118,73 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Appearance & Output Defaults */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-[var(--studio-text)]">
-            Studio Theme
-          </h3>
-          <div className="flex gap-2">
-            {(['dark', 'light'] as StudioTheme[]).map((theme) => {
-              const active = preferences.theme === theme;
+        <div className="rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] p-5 space-y-4">
+          <div>
+            <h3 className="text-sm font-semibold text-[var(--studio-text)]">Appearance</h3>
+            <p className="text-xs text-[var(--studio-muted)]">Choose a display theme and an independent interface accent.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {([
+              { id: 'amoled' as StudioTheme, label: 'AMOLED Black', Icon: Contrast },
+              { id: 'light' as StudioTheme, label: 'Light', Icon: Sun },
+            ]).map(({ id, label, Icon }) => {
+              const active = id === 'amoled'
+                ? preferences.theme !== 'light'
+                : preferences.theme === 'light';
               return (
                 <button
-                  key={theme}
+                  key={id}
                   type="button"
-                  onClick={() => onUpdatePreferences({ theme })}
-                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-md border py-2 text-xs font-semibold capitalize ${
+                  aria-pressed={active}
+                  onClick={() => onUpdatePreferences({ theme: id })}
+                  className={`inline-flex items-center justify-center gap-2 rounded-md border px-3 py-2.5 text-xs font-semibold transition-colors ${
                     active
                       ? 'border-[var(--studio-accent)] bg-[var(--studio-accent)]/15 text-[var(--studio-accent)]'
-                      : 'border-[var(--studio-border)] bg-[var(--studio-surface-2)] text-[var(--studio-muted)]'
+                      : 'border-[var(--studio-border)] bg-[var(--studio-surface-2)] text-[var(--studio-muted)] hover:border-[var(--studio-accent)]/60'
                   }`}
                 >
-                  {theme === 'dark' ? (
-                    <Moon className="h-3.5 w-3.5" />
-                  ) : (
-                    <Sun className="h-3.5 w-3.5" />
-                  )}
-                  <span>{theme} Studio</span>
+                  <Icon className="h-4 w-4" />
+                  <span>{label}</span>
                 </button>
               );
             })}
+          </div>
+          <div className="space-y-2">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--studio-muted)]">Accent Color</h4>
+            <div className="flex flex-wrap items-center gap-3">
+              {accents.map((accent) => {
+                const active = (preferences.accent || 'old-gold') === accent.id;
+                return (
+                  <button
+                    key={accent.id}
+                    type="button"
+                    aria-label={`Select ${accent.label} accent color`}
+                    aria-pressed={active}
+                    title={accent.label}
+                    onClick={() => onUpdatePreferences({ accent: accent.id })}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-110 ${
+                      active ? 'ring-2 ring-[var(--studio-text)] ring-offset-2 ring-offset-[var(--studio-surface)]' : ''
+                    }`}
+                    style={{ backgroundColor: accent.color }}
+                  >
+                    {active && <Check className="h-4 w-4 text-[#111111]" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 border-t border-[var(--studio-border)] pt-3 sm:grid-cols-4">
+            {[
+              { label: 'Success', color: 'var(--studio-success)' },
+              { label: 'Warning', color: 'var(--studio-warning)' },
+              { label: 'Error / Danger', color: 'var(--studio-danger)' },
+              { label: 'Information', color: 'var(--studio-info)' },
+            ].map((item) => (
+              <div key={item.label} className="flex items-center gap-2 text-[11px] text-[var(--studio-muted)]">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                {item.label}
+              </div>
+            ))}
           </div>
         </div>
 
