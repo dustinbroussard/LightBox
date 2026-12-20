@@ -114,22 +114,29 @@ export default function App() {
   const [highlightedGuideId, setHighlightedGuideId] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<'studio' | 'prompt'>('studio');
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<{ message: string; tone: 'success' | 'error' | 'warning' | 'info' } | null>(null);
 
-  const notify = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage((cur) => (cur === msg ? null : cur)), 2800);
+  const notify = (message: string, tone: 'success' | 'error' | 'warning' | 'info' = 'success') => {
+    const next = { message, tone };
+    setToastMessage(next);
+    setTimeout(() => setToastMessage((cur) => (cur === next ? null : cur)), 2800);
   };
 
-  // Apply Dark/Light Studio theme to <html>
+  // Apply the shared Marlow theme and independent accent preference.
   useEffect(() => {
     const root = document.documentElement;
-    if (preferences.theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  }, [preferences.theme]);
+    root.classList.remove(
+      'dark',
+      'amoled',
+      'accent-green', 'accent-blue', 'accent-red', 'accent-purple',
+      'accent-orange', 'accent-gold', 'accent-old-gold',
+      'light-accent-green', 'light-accent-blue', 'light-accent-red',
+      'light-accent-purple', 'light-accent-orange', 'light-accent-gold',
+      'light-accent-old-gold'
+    );
+    if (preferences.theme !== 'light') root.classList.add('amoled');
+    root.classList.add(`${preferences.theme === 'light' ? 'light-accent' : 'accent'}-${preferences.accent || 'old-gold'}`);
+  }, [preferences.theme, preferences.accent]);
 
   // Hydrate all IndexedDB stores on mount
   useEffect(() => {
@@ -460,7 +467,7 @@ export default function App() {
         notify('Restored full LIGHTBOX library backup');
       }
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Failed to import JSON file.');
+      notify(err instanceof Error ? err.message : 'Failed to import JSON file.', 'error');
     }
   };
 
@@ -999,10 +1006,14 @@ export default function App() {
       {/* Subtle Toast Feedback */}
       {toastMessage && (
         <div
-          role="status"
-          className="fixed bottom-14 lg:bottom-4 left-4 z-50 rounded-md border border-[var(--studio-accent)] bg-[var(--studio-surface)] px-3.5 py-2 text-xs font-medium text-[var(--studio-text)] shadow-lg"
+          role={toastMessage.tone === 'error' ? 'alert' : 'status'}
+          className="fixed bottom-14 lg:bottom-4 left-4 z-50 rounded-md border bg-[var(--studio-surface)] px-3.5 py-2 text-xs font-medium shadow-lg"
+          style={{
+            borderColor: `var(--studio-${toastMessage.tone})`,
+            color: `var(--studio-${toastMessage.tone})`,
+          }}
         >
-          {toastMessage}
+          {toastMessage.message}
         </div>
       )}
     </div>
