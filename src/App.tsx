@@ -134,7 +134,9 @@ export default function App() {
       'light-accent-purple', 'light-accent-orange', 'light-accent-gold',
       'light-accent-old-gold'
     );
-    if (preferences.theme !== 'light') root.classList.add('amoled');
+    if (preferences.theme !== 'light') root.classList.add('dark', 'amoled');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute('content', preferences.theme === 'light' ? '#F8F9FA' : '#000000');
     root.classList.add(`${preferences.theme === 'light' ? 'light-accent' : 'accent'}-${preferences.accent || 'old-gold'}`);
   }, [preferences.theme, preferences.accent]);
 
